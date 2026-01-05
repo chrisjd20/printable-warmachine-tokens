@@ -1177,29 +1177,49 @@
         function showPreview(item) {
             currentSourceItem = item; // Store for reset
             
-            currentPreview = {
-                ...item,
-                customText: '',
-                textColor: '#FFFFFF',
-                strokeColor: '#000000',
-                strokeWidth: item.type === 'spell' ? 4 : 1, // Default heavier stroke for spells
-                quantity: 1,
-                // Border defaults
-                borderShape: 'none', // Default None
-                borderColor: '#000000',
-                borderWidth: 5,
-                backgroundColor: '#FFFFFF'
-            };
+            // If currentPreview exists, preserve user settings; otherwise use defaults
+            if (currentPreview) {
+                // Preserve existing customization settings, only update the item-specific properties
+                currentPreview = {
+                    ...currentPreview, // Keep all existing settings
+                    ...item, // Update with new item properties (name, src, type, etc.)
+                    // Preserve the customization settings explicitly
+                    customText: currentPreview.customText,
+                    textColor: currentPreview.textColor,
+                    strokeColor: currentPreview.strokeColor,
+                    strokeWidth: currentPreview.strokeWidth,
+                    borderShape: currentPreview.borderShape,
+                    borderColor: currentPreview.borderColor,
+                    borderWidth: currentPreview.borderWidth,
+                    backgroundColor: currentPreview.backgroundColor,
+                    quantity: currentPreview.quantity
+                };
+            } else {
+                // First time: set defaults
+                currentPreview = {
+                    ...item,
+                    customText: '',
+                    textColor: '#FFFFFF',
+                    strokeColor: '#000000',
+                    strokeWidth: item.type === 'spell' ? 4 : 1, // Default heavier stroke for spells
+                    quantity: 1,
+                    // Border defaults
+                    borderShape: 'none', // Default None
+                    borderColor: '#000000',
+                    borderWidth: 5,
+                    backgroundColor: '#FFFFFF'
+                };
+            }
             
             // Show controls
             document.getElementById('preview-controls').style.display = 'block';
             
-            // Reset inputs
-            document.getElementById('preview-custom-text').value = '';
+            // Update inputs to match current settings
+            document.getElementById('preview-custom-text').value = currentPreview.customText || '';
             document.getElementById('preview-text-color').value = currentPreview.textColor;
             document.getElementById('preview-stroke-color').value = currentPreview.strokeColor;
             document.getElementById('preview-stroke-width').value = currentPreview.strokeWidth;
-            document.getElementById('preview-quantity').value = '1';
+            document.getElementById('preview-quantity').value = currentPreview.quantity;
             
             document.getElementById('preview-border-shape').value = currentPreview.borderShape;
             document.getElementById('preview-border-color').value = currentPreview.borderColor;
