@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warmachine Token Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --preview-size: 120px;
+        }
+        .token-btn {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+        .token-icon {
+            width: 30px;
+            height: 30px;
+            object-fit: contain;
+            margin-right: 10px;
+        }
+        .queue-item {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            padding: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .scrollable-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .img-grid-item {
+            cursor: pointer;
+            border: 2px solid transparent;
+            padding: 2px;
+            text-align: center;
+        }
+        .img-grid-item:hover {
+            border-color: #0d6efd;
+        }
+        .img-grid-thumb {
+            width: 100%;
+            height: 100px;
+            object-fit: contain;
+            background: #fff;
+        }
+        .img-label {
+            font-size: 0.7em;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .accordion-button:not(.collapsed) {
+            background-color: #e7f1ff;
+            color: #0c63e4;
+        }
+        .size-btn {
+            min-width: 50px;
+        }
+        .size-btn.active {
+            background-color: #0d6efd !important;
+            color: white !important;
+            border-color: #0d6efd !important;
+        }
+        
+        /* Preview Panel */
+        .preview-panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .preview-token {
+            width: var(--preview-size);
+            height: var(--preview-size);
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+        .preview-token.square {
+            border-radius: 0;
+        }
+        .preview-token img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .preview-token.feat-token img {
+            width: 50%;
+            height: 60%;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0.4;
+        }
+        .preview-token.spell-token img {
+            object-fit: cover;
+            opacity: 1;
+        }
+        .preview-text-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 5px;
+            font-weight: bold;
+            word-break: keep-all;
+            overflow-wrap: normal;
+            line-height: 1.05;
+        }
+        
+        /* Spell List Item */
+        .spell-item {
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+        .spell-item:hover {
+            background-color: #e9ecef;
+        }
+        .spell-desc {
+            font-size: 0.8em;
+            color: #666;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .spell-item.expanded .spell-desc {
+            max-height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <div class="col-12 mb-3">
+                <h2 class="text-center">Warmachine Token Generator</h2>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- LEFT COLUMN: BROWSER -->
+            <div class="col-md-8">
+                <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-prominent">Common</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-spells">Spells</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-icons">Icons</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-factions">Factions</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-feats">Feats</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-custom">Custom</button></li>
+                </ul>
+
+                <div class="tab-content p-3 border border-top-0 bg-white shadow-sm" style="min-height: 600px;">
+                    
+                    <!-- PROMINENT TOKENS -->
+                    <div class="tab-pane fade show active" id="tab-prominent">
+                        <div id="prominent-container">
+                            <div class="text-center p-5"><div class="spinner-border"></div> Loading...</div>
+                        </div>
+                    </div>
+
+                    <!-- SPELLS (Accordion) -->
+                    <div class="tab-pane fade" id="tab-spells">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">Filter</span>
+                            <input type="text" class="form-control" id="spell-filter" placeholder="Search spells...">
+                        </div>
+                        <div class="accordion scrollable-list" id="spells-accordion"></div>
+                    </div>
+
+                    <!-- ICONS -->
+                    <div class="tab-pane fade" id="tab-icons">
+                        <div id="icons-container" class="row g-2 scrollable-list"></div>
+                    </div>
+
+                    <!-- FACTIONS -->
+                    <div class="tab-pane fade" id="tab-factions">
+                        <div id="factions-container" class="row g-2 scrollable-list"></div>
+                    </div>
+
+                    <!-- FEATS (Warcasters) -->
+                    <div class="tab-pane fade" id="tab-feats">
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">Filter</span>
+                            <input type="text" class="form-control" id="feat-filter" placeholder="Search warcasters...">
+                        </div>
+                        <div class="accordion scrollable-list" id="feats-accordion"></div>
+                    </div>
+
+                    <!-- CUSTOM IMAGES -->
+                    <div class="tab-pane fade" id="tab-custom">
+                        <div class="mb-3">
+                            <label class="form-label">Upload Images</label>
+                            <input type="file" class="form-control" id="custom-file-input" accept="image/*" multiple>
+                            <div class="form-text">Images are saved to your browser's local storage.</div>
+                        </div>
+                        <div class="mb-2 text-end">
+                            <button class="btn btn-outline-danger btn-sm" id="btn-clear-custom">Clear All Custom</button>
+                        </div>
+                        <div id="custom-container" class="row g-2 scrollable-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MIDDLE COLUMN: PREVIEW (Now on top of right column) -->
+            <div class="col-md-3 d-none">
+                <!-- Removed standalone middle column, moved to right column -->
+            </div>
+
+            <!-- RIGHT COLUMN: PREVIEW + QUEUE -->
+            <div class="col-md-4">
+                <!-- PREVIEW PANEL -->
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0">Token Preview</h6>
+                    </div>
+                    <div class="card-body preview-panel">
+                        <div class="row">
+                            <div class="col-md-5">
+                                <div class="d-flex flex-column align-items-center">
+                                    <div id="preview-area" class="mb-3">
+                                        <p class="text-muted text-center small">Click a token to preview</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7" id="preview-controls" style="display:none;">
+                                <div class="mb-2">
+                                    <label class="form-label small mb-1">Custom Text</label>
+                                    <input type="text" class="form-control form-control-sm" id="preview-custom-text" placeholder="Overlay text">
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Text Color</label>
+                                        <input type="color" class="form-control form-control-sm form-control-color w-100" id="preview-text-color" value="#FFFFFF">
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small mb-1">Text Stroke</label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="color" class="form-control form-control-color" id="preview-stroke-color" value="#000000">
+                                            <input type="number" class="form-control" id="preview-stroke-width" value="1" min="0" max="10" step="0.5" style="max-width: 60px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-12">
+                                        <label class="form-label small mb-1">Token Style</label>
+                                        <div class="input-group input-group-sm mb-1">
+                                            <span class="input-group-text">Bg</span>
+                                            <input type="color" class="form-control form-control-color" id="preview-bg-color" value="#FFFFFF" title="Background Color">
+                                            <select class="form-select" id="preview-border-shape" title="Border Shape">
+                                                <option value="none">None</option>
+                                                <option value="circle">Circle</option>
+                                                <option value="square">Square</option>
+                                            </select>
+                                        </div>
+                                        <div class="input-group input-group-sm">
+                                            <span class="input-group-text">Ring</span>
+                                            <input type="color" class="form-control form-control-color" id="preview-border-color" value="#000000" title="Ring Color">
+                                            <input type="number" class="form-control" id="preview-border-width" value="5" min="0" max="20" step="1" title="Thickness" style="max-width: 60px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between mb-2 mt-3">
+                                    <div class="input-group input-group-sm w-50">
+                                        <span class="input-group-text">Qty</span>
+                                        <input type="number" class="form-control" id="preview-quantity" value="1" min="1" max="50">
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-secondary" id="btn-reset-preview">Reset Defaults</button>
+                                </div>
+                                <button class="btn btn-success w-100" id="btn-add-from-preview">Add to Queue</button>
+                            </div>
+                        </div>
+                        <div class="row mt-3 border-top pt-3">
+                            <div class="col-12">
+                                <label class="form-label small fw-bold mb-1">Print Size (mm)</label>
+                                <div class="btn-group w-100 btn-group-sm" role="group" id="size-buttons">
+                                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="20">20</button>
+                                    <button type="button" class="btn btn-outline-secondary size-btn active" data-size="25">25</button>
+                                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="30">30</button>
+                                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="40">40</button>
+                                    <button type="button" class="btn btn-outline-secondary size-btn" data-size="50">50</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUEUE PANEL -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Print Queue</h5>
+                        <span class="badge bg-light text-dark" id="queue-count">0</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="print-queue" class="mb-3" style="max-height: 300px; overflow-y: auto;">
+                            <p class="text-muted text-center small">Queue is empty.</p>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small">Paper Size</label>
+                            <select class="form-select form-select-sm" id="paper-size">
+                                <option value="letter" selected>US Letter</option>
+                                <option value="a4">A4</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Duplex Printing Option -->
+                        <div class="mb-3 p-2 border rounded bg-light">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="duplex-enabled">
+                                <label class="form-check-label small fw-bold" for="duplex-enabled">
+                                    Double-Sided Printing
+                                </label>
+                            </div>
+                            <div id="duplex-options" style="display: none;">
+                                <div class="mt-2">
+                                    <label class="form-label small mb-1">Flip Direction</label>
+                                    <select class="form-select form-select-sm" id="duplex-binding">
+                                        <option value="long-edge" selected>Long Edge (Book-style) - Flips on LEFT side</option>
+                                        <option value="short-edge">Short Edge (Notepad-style) - Flips on TOP</option>
+                                    </select>
+                                </div>
+                                <div class="alert alert-warning mt-2 mb-0 p-2 small">
+                                    <strong>⚠️ Important:</strong>
+                                    <ul class="mb-0 ps-3" style="font-size: 0.85em;">
+                                        <li><strong>Long Edge:</strong> Paper flips along the left edge (like a book)</li>
+                                        <li><strong>Short Edge:</strong> Paper flips along the top edge (like a notepad)</li>
+                                        <li>Match this setting to your printer's duplex binding option</li>
+                                        <li>Print a test page first to verify alignment</li>
+                                        <li>Use thicker paper (cardstock) for best results</li>
+                                        <li>Pages will be doubled (front + mirrored back)</li>
+                                    </ul>
+                                    <div class="text-center mt-2 pt-1 border-top">
+                                        <a href="#" class="text-decoration-none small" id="link-printer-help">
+                                            🖨️ View Printer Settings Example
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary" id="btn-generate-pdf">Download PDF</button>
+                            <button class="btn btn-outline-primary" id="btn-preview-pdf">Preview PDF</button>
+                            <button class="btn btn-outline-danger btn-sm" id="btn-clear-queue">Clear Queue</button>
+                        </div>
+                        
+                        <!-- Save Build Option (visible only when queue has items) -->
+                        <div id="save-build-section" class="mt-3 pt-3 border-top" style="display: none;">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="build-name-input" placeholder="Build name...">
+                                <button class="btn btn-success" id="btn-save-build">💾 Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- SAVED BUILDS PANEL -->
+                <div class="card shadow-sm mt-3" id="saved-builds-card">
+                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Saved Builds</h6>
+                        <button class="btn btn-sm btn-outline-light" id="btn-clear-all-builds" title="Clear All Builds">🗑️</button>
+                    </div>
+                    <div class="card-body p-2">
+                        <div id="saved-builds-list" style="max-height: 200px; overflow-y: auto;">
+                            <p class="text-muted text-center small mb-0">No saved builds.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF Preview Modal -->
+    <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width: 90vw; height: 90vh;">
+            <div class="modal-content h-100">
+                <div class="modal-header">
+                    <h5 class="modal-title">PDF Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0" style="background: #525659;">
+                    <iframe id="pdf-preview-frame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="btn-modal-download">Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Printer Settings Help Modal -->
+    <div class="modal fade" id="printerHelpModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">🖨️ Duplex Printing Settings Guide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong>🎯 Goal:</strong> Print identical tokens on both sides of the paper so they align perfectly when cut out.
+                    </div>
+                    
+                    <h6 class="mt-3">How to Configure Your Printer</h6>
+                    <ol class="small">
+                        <li>Open the PDF in your preferred PDF viewer</li>
+                        <li>Select <strong>Print</strong> from the File menu</li>
+                        <li>In the printer dialog, look for <strong>"Print on both sides"</strong> or <strong>"Duplex"</strong> option</li>
+                        <li>Enable duplex printing</li>
+                        <li>Note whether it shows <strong>"Long Edge"</strong> or <strong>"Short Edge"</strong></li>
+                        <li>Select the <strong>matching option</strong> in the Token Generator before generating PDF</li>
+                    </ol>
+                    
+                    <h6 class="mt-3">Example Printer Dialog</h6>
+                    <div class="text-center mb-3">
+                        <img src="custom_images/print_settings.png" alt="Printer Settings Example" class="img-fluid border rounded" style="max-width: 100%; max-height: 450px;">
+                        <p class="small text-muted mt-2">Example showing "Flip on short edge" selected in printer settings</p>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">📖 Long Edge Binding</h6>
+                                    <p class="small mb-2"><strong>Flips along LEFT side</strong></p>
+                                    <ul class="small mb-0">
+                                        <li>Most common for documents</li>
+                                        <li>Paper flips like turning a book page</li>
+                                        <li>Top edge stays at top</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">📋 Short Edge Binding</h6>
+                                    <p class="small mb-2"><strong>Flips along TOP</strong></p>
+                                    <ul class="small mb-0">
+                                        <li>Less common for documents</li>
+                                        <li>Paper flips like flipping a notepad</li>
+                                        <li>Left edge stays on left</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning small">
+                        <strong>⚠️ Testing Alignment:</strong>
+                        <ol class="mb-0">
+                            <li>Generate a test PDF with just 2-3 tokens</li>
+                            <li>Print it with duplex enabled</li>
+                            <li>Hold the paper up to light - fronts and backs should align</li>
+                            <li>Cut out one token to verify perfect alignment</li>
+                            <li>If misaligned, regenerate PDF with the other binding option</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="alert alert-success small mb-0">
+                        <strong>💡 Pro Tips:</strong>
+                        <ul class="mb-0">
+                            <li>Use cardstock (65-110 lb weight) for durability</li>
+                            <li>Heavier paper prevents see-through</li>
+                            <li>Always print a test page before doing a full batch</li>
+                            <li>Keep the same printer settings for consistent results</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const { jsPDF } = window.jspdf;
+        const SPELL_BG_PATH = "custom_images/magic.png";
+        
+        // Faction Colors Map
+        const factionColors = {
+          "Cryx": "#3B4032",
+          "Cygnar": "#204D88",
+          "Grymkin": "#6E2C58",
+          "Infernals": "#2A2A2A",
+          "Khador": "#9C2223",
+          "Dusk": "#205C63",
+          "Khymaera": "#2F333C",
+          "Orgoth": "#52181C",
+          "Protectorate of Menoth": "#A64823",
+          "Retribution of Scyrah": "#318A8B",
+          "Skorne": "#85262B",
+          "Trollbloods": "#2C7B8F",
+          "Mercenaries": "#575333",
+          "Legion of Everblight": "#372D6D",
+          "Southern Kriels": "#3C4755",
+          "Circle Orboros": "#4A6E1E",
+          "Convergence of Cyriss": "#656D73",
+          "Crucible Guard": "#256E66"
+        };
+
+        let appData = null;
+        let printQueue = [];
+        let currentPreview = null; // Currently previewed item (edited state)
+        let currentSourceItem = null; // Original source item for reset
+        let selectedSize = 25; // Default size
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('site_data.json');
+                appData = await response.json();
+                initApp();
+            } catch (error) {
+                console.error("Failed to load data:", error);
+                document.getElementById('prominent-container').innerHTML = '<div class="alert alert-danger">Failed to load site_data.json.</div>';
+            }
+        });
+
+        function initApp() {
+            renderProminent();
+            renderSpells();
+            renderImageGrid('icons', 'icons-container');
+            renderImageGrid('factions', 'factions-container');
+            renderFeats();
+            initCustomImages();
+            setupSizeButtons();
+            updateQueueUI();
+        }
+
+        // --- TEXT LAYOUT (shared rules) ---
+        // Rule: UP TO 7 characters per line.
+        // If a single word is > 7 chars, it goes on its own line.
+        function layoutWordsToLines(rawText, maxLineLen = 7) {
+            const text = (rawText || '').toString().replace(/\s+/g, ' ').trim();
+            if (!text) return [];
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = [];
+            
+            for (const w of words) {
+                const word = w.trim();
+                if (!word) continue;
+                
+                const currentText = currentLine.join(' ');
+                // Check if adding the word (plus space if not empty) keeps it under maxLineLen
+                // Exception: If currentLine is empty, we must add the word even if it exceeds maxLineLen
+                if (currentLine.length > 0 && (currentText.length + 1 + word.length) > maxLineLen) {
+                     lines.push(currentText);
+                     currentLine = [word];
+                } else {
+                     currentLine.push(word);
+                }
+            }
+            if (currentLine.length) lines.push(currentLine.join(' '));
+            return lines;
+        }
+
+        function renderOverlayLines(overlayEl, lines) {
+            overlayEl.innerHTML = '';
+            for (const line of lines) {
+                const div = document.createElement('div');
+                div.textContent = line;
+                overlayEl.appendChild(div);
+            }
+        }
+
+        function fitOverlayToBox(overlayEl, boxEl, maxFontPx = 28, minFontPx = 7) {
+            const pad = 10; // total padding budget inside circle
+            const maxW = Math.max(10, boxEl.clientWidth - pad);
+            const maxH = Math.max(10, boxEl.clientHeight - pad);
+
+            let fs = maxFontPx;
+            overlayEl.style.fontSize = fs + 'px';
+            overlayEl.style.maxWidth = maxW + 'px';
+            overlayEl.style.maxHeight = maxH + 'px';
+
+            // Shrink until both width and height fit.
+            while ((overlayEl.scrollWidth > maxW || overlayEl.scrollHeight > maxH) && fs > minFontPx) {
+                fs -= 1;
+                overlayEl.style.fontSize = fs + 'px';
+            }
+            return fs;
+        }
+
+        // --- SIZE BUTTONS ---
+        function setupSizeButtons() {
+            const buttons = document.querySelectorAll('.size-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedSize = parseInt(btn.dataset.size);
+                });
+            });
+        }
+
+        // --- RENDERERS ---
+        function renderProminent() {
+            const container = document.getElementById('prominent-container');
+            container.innerHTML = '';
+            const cats = appData.prominent || {};
+            
+            for (const [category, tokens] of Object.entries(cats)) {
+                if (!tokens || tokens.length === 0) continue;
+                
+                const section = document.createElement('div');
+                section.className = 'mb-4';
+                
+                const title = document.createElement('h6');
+                title.className = 'text-primary text-capitalize border-bottom pb-2';
+                title.textContent = category;
+                section.appendChild(title);
+                
+                const row = document.createElement('div');
+                row.className = 'row g-2';
+                
+                tokens.forEach(token => {
+                    const col = document.createElement('div');
+                    col.className = 'col-md-3 col-6';
+                    
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-outline-secondary token-btn btn-sm';
+                    
+                    if (token.icon) {
+                        const img = document.createElement('img');
+                        img.src = token.icon;
+                        img.className = 'token-icon';
+                        btn.appendChild(img);
+                    }
+                    
+                    const span = document.createElement('span');
+                    span.textContent = token.name;
+                    btn.appendChild(span);
+                    
+                    if (category === 'defenses') {
+                         btn.onclick = () => {
+                             // Direct Add for defenses
+                             addToQueue({
+                                 type: 'defense',
+                                 name: token.name,
+                                 src: token.icon,
+                                 // Use defined sizes or defaults
+                                 width: token.width || token.size || 50,
+                                 height: token.height || token.size || 50,
+                                 size: token.size || (token.width ? Math.max(token.width, token.height) : 50), // Fallback for layout logic
+                                 borderShape: 'none', // Force none
+                                 borderColor: '#000000',
+                                 borderWidth: 0,
+                                 backgroundColor: '#FFFFFF',
+                                 // Defenses usually don't need text? Or maybe name?
+                                 // Let's add name by default like others, but maybe they want it blank?
+                                 // User said "Cloud Effect template ... use ... png". 
+                                 // I'll leave customText empty, name is in object.
+                                 customText: '', 
+                                 textColor: '#FFFFFF',
+                                 strokeColor: '#000000',
+                                 strokeWidth: 1
+                             });
+                         };
+                    } else {
+                        btn.onclick = () => showPreview({
+                            type: 'image',
+                            name: token.name,
+                            src: token.icon,
+                            category: category
+                        });
+                    }
+                    
+                    col.appendChild(btn);
+                    row.appendChild(col);
+                });
+                
+                section.appendChild(row);
+                container.appendChild(section);
+            }
+        }
+
+        function renderSpells() {
+            const accordion = document.getElementById('spells-accordion');
+            const spells = appData.spells || [];
+            
+            // Group by Faction -> Army (Subfaction)
+            const spellsByFactionArmy = {};
+            
+            spells.forEach(spell => {
+                // A spell can belong to multiple factions/armies
+                // We'll create entries for each
+                const factionsToProcess = [];
+                
+                if (spell.armies && spell.armies.length > 0) {
+                    // Has armies, use those
+                    spell.armies.forEach(army => {
+                        const factionName = spell.factions.find(f => f.guid === army.factionId)?.name || "Unknown";
+                        factionsToProcess.push({
+                            faction: factionName,
+                            army: army.name
+                        });
+                    });
+                } else {
+                    // No armies, use factions only
+                    spell.factions.forEach(faction => {
+                        factionsToProcess.push({
+                            faction: faction.name,
+                            army: "General"
+                        });
+                    });
+                }
+                
+                factionsToProcess.forEach(({faction, army}) => {
+                    if (!spellsByFactionArmy[faction]) spellsByFactionArmy[faction] = {};
+                    if (!spellsByFactionArmy[faction][army]) spellsByFactionArmy[faction][army] = [];
+                    spellsByFactionArmy[faction][army].push(spell);
+                });
+            });
+
+            const sortedFactionNames = Object.keys(spellsByFactionArmy).sort();
+            
+            let accordionIndex = 0;
+            sortedFactionNames.forEach((factionName) => {
+                const armies = spellsByFactionArmy[factionName];
+                const sortedArmies = Object.keys(armies).sort();
+                
+                sortedArmies.forEach((armyName) => {
+                    const factionSpells = armies[armyName];
+                    if (factionSpells.length === 0) return;
+
+                    const headerId = `heading-${accordionIndex}`;
+                    const collapseId = `collapse-${accordionIndex}`;
+                    accordionIndex++;
+
+                    const item = document.createElement('div');
+                    item.className = 'accordion-item';
+
+                    const header = document.createElement('h2');
+                    header.className = 'accordion-header';
+                    header.id = headerId;
+                    
+                    const button = document.createElement('button');
+                    button.className = 'accordion-button collapsed py-2';
+                    button.type = 'button';
+                    button.setAttribute('data-bs-toggle', 'collapse');
+                    button.setAttribute('data-bs-target', `#${collapseId}`);
+                    
+                    const displayName = armyName === "General" ? factionName : `${factionName} - ${armyName}`;
+                    button.innerHTML = `<small>${displayName} <span class="badge bg-secondary">${factionSpells.length}</span></small>`;
+                    
+                    header.appendChild(button);
+                    item.appendChild(header);
+
+                    const collapse = document.createElement('div');
+                    collapse.id = collapseId;
+                    collapse.className = 'accordion-collapse collapse';
+                    collapse.setAttribute('data-bs-parent', '#spells-accordion');
+                    
+                    const body = document.createElement('div');
+                    body.className = 'accordion-body p-2';
+
+                    // Add All Button
+                    const addAllBtn = document.createElement('button');
+                    addAllBtn.className = 'btn btn-outline-success btn-sm w-100 mb-2';
+                    addAllBtn.textContent = `Add All (${factionSpells.length})`;
+                    addAllBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        factionSpells.forEach(s => {
+                                addToQueue({
+                                    type: 'spell',
+                                    name: s.name,
+                                    description: s.description,
+                                    bgImage: SPELL_BG_PATH,
+                                    factionName: displayName,
+                                    customText: '',
+                                    textColor: '#FFFFFF',
+                                    strokeColor: '#000000',
+                                    strokeWidth: 4, // Default heavier stroke for spells
+                                    borderShape: 'square',
+                                    borderColor: '#000000',
+                                    borderWidth: 4
+                                });
+                        });
+                    };
+                    body.appendChild(addAllBtn);
+
+                    // Spell List
+                    const list = document.createElement('div');
+                    list.className = 'd-grid gap-1';
+                    
+                    factionSpells.forEach(spell => {
+                        const sDiv = document.createElement('div');
+                        sDiv.className = 'spell-item p-2 border rounded small';
+                        sDiv.setAttribute('data-spell-name', spell.name.toLowerCase());
+                        
+                        const headerRow = document.createElement('div');
+                        headerRow.className = 'd-flex justify-content-between align-items-center';
+                        
+                        const nameSpan = document.createElement('strong');
+                        nameSpan.textContent = spell.name;
+                        
+                        const badge = document.createElement('span');
+                        badge.className = 'badge bg-info text-dark';
+                        badge.textContent = spell.duration;
+                        
+                        headerRow.appendChild(nameSpan);
+                        headerRow.appendChild(badge);
+                        sDiv.appendChild(headerRow);
+                        
+                        // Description (collapsible)
+                        const descDiv = document.createElement('div');
+                        descDiv.className = 'spell-desc mt-1';
+                        descDiv.textContent = spell.description || 'No description available.';
+                        sDiv.appendChild(descDiv);
+                        
+                        // Toggle description on click (header row only)
+                        sDiv.onclick = (e) => {
+                            if (e.target.closest('.btn-add-spell')) return; 
+                            
+                            addToQueue({
+                                type: 'spell',
+                                name: spell.name,
+                                description: spell.description,
+                                bgImage: SPELL_BG_PATH,
+                                factionName: displayName,
+                                customText: '',
+                                textColor: '#FFFFFF',
+                                strokeColor: '#000000',
+                                strokeWidth: 4, // Default heavier stroke for spells
+                                borderShape: 'square',
+                                borderColor: '#000000',
+                                borderWidth: 4
+                            });
+                        };
+
+                        // Add a separate small toggle button for description?
+                        // Or right-click?
+                        // Let's add a small "?" badge or icon for info.
+                        const infoBadge = document.createElement('span');
+                        infoBadge.className = 'badge bg-secondary ms-2';
+                        infoBadge.style.cursor = 'help';
+                        infoBadge.textContent = '?';
+                        infoBadge.onclick = (e) => {
+                            e.stopPropagation();
+                            sDiv.classList.toggle('expanded');
+                        };
+                        // Insert before duration badge
+                        headerRow.insertBefore(infoBadge, badge);
+                        // Add spacing
+                        badge.classList.add('ms-2');
+
+                        list.appendChild(sDiv);
+                    });
+                    
+                    body.appendChild(list);
+                    collapse.appendChild(body);
+                    item.appendChild(collapse);
+                    accordion.appendChild(item);
+                });
+            });
+
+            // Filter
+            document.getElementById('spell-filter').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const items = document.querySelectorAll('#spells-accordion .spell-item');
+                items.forEach(el => {
+                    const name = el.getAttribute('data-spell-name');
+                    el.style.display = (name && name.includes(term)) ? 'block' : 'none';
+                });
+                if (term.length > 2) {
+                    document.querySelectorAll('#spells-accordion .accordion-collapse').forEach(el => el.classList.add('show'));
+                }
+            });
+        }
+
+        function renderFeats() {
+            const accordion = document.getElementById('feats-accordion');
+            const warcasters = appData.warcasters || [];
+            const armies = appData.armies || [];
+            const factions = appData.factions || [];
+            
+            // Build map: factionId -> armies
+            const factionArmies = {};
+            armies.forEach(army => {
+                const fid = army.factionId;
+                if (!factionArmies[fid]) factionArmies[fid] = [];
+                factionArmies[fid].push(army);
+            });
+            
+            // Build map: factionId -> warcasters
+            const factionWarcasters = {};
+            warcasters.forEach(wc => {
+                const fid = wc.faction ? wc.faction.guid : null;
+                if (!fid) return;
+                if (!factionWarcasters[fid]) factionWarcasters[fid] = [];
+                factionWarcasters[fid].push(wc);
+            });
+            
+            let accordionIndex = 0;
+            
+            // Process each faction
+            factions.forEach(faction => {
+                const fid = faction.guid;
+                const factionName = faction.name;
+                const factWarcasters = factionWarcasters[fid] || [];
+                const factArmies = factionArmies[fid] || [];
+                
+                if (factWarcasters.length === 0) return;
+                
+                // Separate unlimited and specific armies
+                const unlimitedArmies = factArmies.filter(a => a.isUnlimited);
+                const specificArmies = factArmies.filter(a => !a.isUnlimited);
+                
+                // For each specific army, show ONLY warcasters that have that army in their armies list
+                specificArmies.forEach(army => {
+                    const armyWarcasters = factWarcasters.filter(wc => {
+                        if (wc.armies && wc.armies.length > 0) {
+                            return wc.armies.some(a => a.guid === army.guid);
+                        }
+                        return false;
+                    });
+                    
+                    if (armyWarcasters.length === 0) return;
+                    
+                    renderFeatAccordion(accordionIndex++, `${factionName} - ${army.name}`, 
+                                       armyWarcasters, army.icon, army.color);
+                });
+                
+                // For unlimited armies, show warcasters that have NO specific army (legacy)
+                unlimitedArmies.forEach(army => {
+                    const legacyWarcasters = factWarcasters.filter(wc => {
+                        return !wc.armies || wc.armies.length === 0;
+                    });
+                    
+                    if (legacyWarcasters.length === 0) return;
+                    
+                    // Use army name if it's different from faction name, otherwise just faction
+                    const displayName = army.name.trim() === factionName.trim() ? factionName : `${factionName} - ${army.name}`;
+                    renderFeatAccordion(accordionIndex++, displayName, 
+                                       legacyWarcasters, army.icon, army.color);
+                });
+            });
+            
+            function renderFeatAccordion(index, displayName, warcasters, defaultIcon, defaultColor) {
+                const headerId = `feat-heading-${index}`;
+                const collapseId = `feat-collapse-${index}`;
+                
+                const item = document.createElement('div');
+                item.className = 'accordion-item';
+                
+                const header = document.createElement('h2');
+                header.className = 'accordion-header';
+                header.id = headerId;
+                
+                const button = document.createElement('button');
+                button.className = 'accordion-button collapsed py-2';
+                button.type = 'button';
+                button.setAttribute('data-bs-toggle', 'collapse');
+                button.setAttribute('data-bs-target', `#${collapseId}`);
+                button.innerHTML = `<small>${displayName} <span class="badge bg-secondary">${warcasters.length}</span></small>`;
+                
+                header.appendChild(button);
+                item.appendChild(header);
+                
+                const collapse = document.createElement('div');
+                collapse.id = collapseId;
+                collapse.className = 'accordion-collapse collapse';
+                collapse.setAttribute('data-bs-parent', '#feats-accordion');
+                
+                const body = document.createElement('div');
+                body.className = 'accordion-body p-2';
+                
+                const list = document.createElement('div');
+                list.className = 'd-grid gap-1';
+                
+                warcasters.forEach(wc => {
+                    const div = document.createElement('div');
+                    div.className = 'spell-item p-2 border rounded small'; 
+                    div.setAttribute('data-wc-name', wc.name.toLowerCase());
+                    
+                    div.innerHTML = `<strong>${wc.name}</strong><div class="small text-muted">${wc.feat_name}</div>`;
+                    
+                    div.onclick = () => {
+                        // Use army color if available, otherwise default color
+                        const color = (wc.army && wc.army.color) || defaultColor || factionColors[displayName] || "#333333";
+                        // Use army icon if available, otherwise default icon
+                        const icon = (wc.army && wc.army.icon) || defaultIcon || (wc.faction ? wc.faction.icon : "");
+                        
+                        addToQueue({
+                            type: 'feat',
+                            name: `FEAT:\n${wc.feat_name}`,
+                            src: icon, // Faction/Army Icon
+                            backgroundColor: color,
+                            customText: `FEAT:\n${wc.feat_name}`,
+                            textColor: '#FFFFFF',
+                            strokeColor: '#000000',
+                            strokeWidth: 4,
+                            borderShape: 'square',
+                            borderColor: '#000000',
+                            borderWidth: 4,
+                            // Feat tokens are double-wide
+                            width: selectedSize * 2,
+                            height: selectedSize
+                        });
+                    };
+                    
+                    list.appendChild(div);
+                });
+                
+                body.appendChild(list);
+                collapse.appendChild(body);
+                item.appendChild(collapse);
+                accordion.appendChild(item);
+            }
+            
+            // Filter
+            document.getElementById('feat-filter').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                // We are searching warcaster names
+                document.querySelectorAll('#feats-accordion .spell-item').forEach(el => {
+                    const name = el.getAttribute('data-wc-name');
+                    el.style.display = name.includes(term) ? 'block' : 'none';
+                });
+                if (term.length > 2) {
+                    document.querySelectorAll('#feats-accordion .accordion-collapse').forEach(el => el.classList.add('show'));
+                }
+            });
+        }
+
+        // --- CUSTOM IMAGES ---
+        function initCustomImages() {
+            const input = document.getElementById('custom-file-input');
+            const container = document.getElementById('custom-container');
+            const clearBtn = document.getElementById('btn-clear-custom');
+            
+            const loadCustoms = () => {
+                const stored = JSON.parse(localStorage.getItem('custom_tokens') || '[]');
+                container.innerHTML = '';
+                stored.forEach((data, idx) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-4 col-sm-2';
+                    
+                    const div = document.createElement('div');
+                    div.className = 'img-grid-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = data.src;
+                    img.className = 'img-grid-thumb';
+                    
+                    const label = document.createElement('span');
+                    label.className = 'img-label';
+                    label.textContent = data.name;
+                    
+                    div.onclick = () => showPreview({
+                        type: 'image',
+                        name: data.name,
+                        src: data.src,
+                        category: 'custom'
+                    });
+                    
+                    // Delete button for custom
+                    const del = document.createElement('span');
+                    del.innerHTML = '&times;';
+                    del.style.cssText = 'position:absolute;top:0;right:0;background:red;color:white;cursor:pointer;padding:0 4px;font-size:10px;';
+                    del.onclick = (e) => {
+                        e.stopPropagation();
+                        stored.splice(idx, 1);
+                        localStorage.setItem('custom_tokens', JSON.stringify(stored));
+                        loadCustoms();
+                    };
+                    div.style.position = 'relative';
+                    div.appendChild(del);
+                    
+                    div.appendChild(img);
+                    div.appendChild(label);
+                    col.appendChild(div);
+                    container.appendChild(col);
+                });
+            };
+            
+            input.addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files);
+                const stored = JSON.parse(localStorage.getItem('custom_tokens') || '[]');
+                
+                for (const file of files) {
+                    const reader = new FileReader();
+                    const src = await new Promise(resolve => {
+                        reader.onload = (ev) => resolve(ev.target.result);
+                        reader.readAsDataURL(file);
+                    });
+                    stored.push({
+                        name: file.name,
+                        src: src
+                    });
+                }
+                
+                try {
+                    localStorage.setItem('custom_tokens', JSON.stringify(stored));
+                    loadCustoms();
+                    input.value = ''; // reset
+                } catch (err) {
+                    alert("Storage full! Cannot save more images.");
+                }
+            });
+            
+            clearBtn.onclick = () => {
+                if(confirm("Clear all custom images?")) {
+                    localStorage.removeItem('custom_tokens');
+                    loadCustoms();
+                }
+            };
+            
+            loadCustoms();
+        }
+
+        function renderImageGrid(category, containerId) {
+            const container = document.getElementById(containerId);
+            const images = appData.images[category] || [];
+            
+            container.innerHTML = '';
+            
+            images.forEach(path => {
+                const col = document.createElement('div');
+                col.className = 'col-4 col-sm-2';
+                
+                const div = document.createElement('div');
+                div.className = 'img-grid-item';
+                div.title = path;
+                
+                const img = document.createElement('img');
+                img.src = path;
+                img.className = 'img-grid-thumb';
+                img.loading = "lazy";
+                
+                const label = document.createElement('span');
+                label.className = 'img-label';
+                label.textContent = path.split('/').pop().replace('.png','');
+                
+                div.onclick = () => showPreview({
+                    type: 'image',
+                    name: label.textContent,
+                    src: path,
+                    category: category
+                });
+                
+                div.appendChild(img);
+                div.appendChild(label);
+                col.appendChild(div);
+                container.appendChild(col);
+            });
+        }
+
+        // --- PREVIEW PANEL ---
+        function showPreview(item) {
+            currentSourceItem = item; // Store for reset
+            
+            currentPreview = {
+                ...item,
+                customText: '',
+                textColor: '#FFFFFF',
+                strokeColor: '#000000',
+                strokeWidth: item.type === 'spell' ? 4 : 1, // Default heavier stroke for spells
+                quantity: 1,
+                // Border defaults
+                borderShape: 'none', // Default None
+                borderColor: '#000000',
+                borderWidth: 5,
+                backgroundColor: '#FFFFFF'
+            };
+            
+            // Show controls
+            document.getElementById('preview-controls').style.display = 'block';
+            
+            // Reset inputs
+            document.getElementById('preview-custom-text').value = '';
+            document.getElementById('preview-text-color').value = currentPreview.textColor;
+            document.getElementById('preview-stroke-color').value = currentPreview.strokeColor;
+            document.getElementById('preview-stroke-width').value = currentPreview.strokeWidth;
+            document.getElementById('preview-quantity').value = '1';
+            
+            document.getElementById('preview-border-shape').value = currentPreview.borderShape;
+            document.getElementById('preview-border-color').value = currentPreview.borderColor;
+            document.getElementById('preview-border-width').value = currentPreview.borderWidth;
+            document.getElementById('preview-bg-color').value = currentPreview.backgroundColor;
+            
+            renderPreview();
+        }
+
+        function renderPreview() {
+            const area = document.getElementById('preview-area');
+            if (!currentPreview) {
+                area.innerHTML = '<p class="text-muted text-center small">Click a token to preview</p>';
+                document.getElementById('preview-controls').style.display = 'none';
+                return;
+            }
+
+            const p = currentPreview;
+            
+            // Determine token class based on type
+            const tokenClass = p.type === 'feat' ? 'feat-token' : (p.type === 'spell' ? 'spell-token' : '');
+            
+            area.innerHTML = `
+                <div class="preview-token ${tokenClass}" id="preview-canvas">
+                    ${p.src ? `<img src="${p.src}" alt="${p.name}">` : ''}
+                    <div class="preview-text-overlay" id="preview-overlay"></div>
+                </div>
+                <div class="text-center mb-2">
+                    <small class="text-muted">${p.name}</small>
+                </div>
+            `;
+
+            // Set background for spell tokens
+            const canvas = document.getElementById('preview-canvas');
+            if (p.type === 'spell' && p.bgImage) {
+                canvas.style.backgroundImage = `url('${p.bgImage}')`;
+                canvas.style.backgroundSize = 'cover';
+            } else if (!p.src) {
+                // If no image, we rely on bgColor
+            }
+
+            // Update overlay live
+            const updateOverlay = () => {
+                const overlay = document.getElementById('preview-overlay');
+                const canvas = document.getElementById('preview-canvas');
+                
+                // Text Inputs
+                const text = document.getElementById('preview-custom-text').value || (p.type === 'spell' ? p.name : '');
+                const textColor = document.getElementById('preview-text-color').value;
+                const strokeColor = document.getElementById('preview-stroke-color').value;
+                const strokeWidth = parseFloat(document.getElementById('preview-stroke-width').value) || 0;
+                
+                // Border/Bg Inputs
+                const borderShape = document.getElementById('preview-border-shape').value;
+                const borderColor = document.getElementById('preview-border-color').value;
+                const borderWidth = parseFloat(document.getElementById('preview-border-width').value) || 0;
+                const bgColor = document.getElementById('preview-bg-color').value;
+
+                // Update Model
+                currentPreview.customText = document.getElementById('preview-custom-text').value;
+                currentPreview.textColor = textColor;
+                currentPreview.strokeColor = strokeColor;
+                currentPreview.strokeWidth = strokeWidth;
+                currentPreview.borderShape = borderShape;
+                currentPreview.borderColor = borderColor;
+                currentPreview.borderWidth = borderWidth;
+                currentPreview.backgroundColor = bgColor;
+                currentPreview.quantity = parseInt(document.getElementById('preview-quantity').value) || 1;
+                
+                // Apply Styles
+                overlay.style.color = textColor;
+                canvas.style.backgroundColor = bgColor;
+                
+                const sw = strokeWidth; 
+                if (sw > 0) {
+                     overlay.style.textShadow = `
+                        -${sw}px -${sw}px 0 ${strokeColor},
+                        ${sw}px -${sw}px 0 ${strokeColor},
+                        -${sw}px ${sw}px 0 ${strokeColor},
+                        ${sw}px ${sw}px 0 ${strokeColor}
+                    `;
+                } else {
+                    overlay.style.textShadow = 'none';
+                }
+
+                // Apply Border Styles
+                if (borderShape === 'none') {
+                    canvas.style.border = 'none';
+                    canvas.style.borderRadius = '0'; // Default square shape for container
+                } else {
+                    canvas.style.border = `${borderWidth}px solid ${borderColor}`;
+                    if (borderShape === 'circle') {
+                        canvas.style.borderRadius = '50%';
+                    } else {
+                        canvas.style.borderRadius = '0';
+                    }
+                }
+                
+                // If shape is circle, we want the background color to be clipped to circle?
+                // CSS borderRadius does this for background color automatically.
+
+                // Layout lines per rule and fit both width + height.
+                const lines = layoutWordsToLines(text);
+                renderOverlayLines(overlay, lines.length ? lines : ['']);
+                fitOverlayToBox(overlay, canvas, 50, 8);
+            };
+
+            const inputs = [
+                'preview-custom-text', 'preview-text-color', 'preview-stroke-color', 'preview-stroke-width',
+                'preview-border-shape', 'preview-border-color', 'preview-border-width', 'preview-bg-color', 'preview-quantity'
+            ];
+            inputs.forEach(id => {
+                 const el = document.getElementById(id);
+                 if(el) {
+                     const clone = el.cloneNode(true);
+                     el.replaceWith(clone);
+                     clone.addEventListener('input', updateOverlay);
+                 }
+            });
+            
+            // Reset Button
+            document.getElementById('btn-reset-preview').onclick = () => {
+                showPreview(currentSourceItem); // Reloads defaults from source
+            };
+
+            // Add Button
+            document.getElementById('btn-add-from-preview').onclick = () => {
+                const qty = currentPreview.quantity;
+                for(let i=0; i<qty; i++) {
+                    addToQueue({ ...currentPreview });
+                }
+            };
+            
+            // Initial render of overlay
+            updateOverlay();
+        }
+
+        // --- QUEUE MANAGEMENT ---
+        function addToQueue(item) {
+            item.id = Date.now() + Math.random();
+            item.size = item.size || selectedSize; // Attach current size if not present
+            printQueue.push(item);
+            updateQueueUI();
+        }
+
+        function removeFromQueue(id) {
+            printQueue = printQueue.filter(i => i.id !== id);
+            updateQueueUI();
+        }
+
+        function updateQueueUI() {
+            const container = document.getElementById('print-queue');
+            const counter = document.getElementById('queue-count');
+            const saveBuildSection = document.getElementById('save-build-section');
+            
+            container.innerHTML = '';
+            counter.textContent = printQueue.length;
+            
+            if (printQueue.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center small">Queue is empty.</p>';
+                saveBuildSection.style.display = 'none';
+                return;
+            }
+            
+            // Show save build section when queue has items
+            saveBuildSection.style.display = 'block';
+            
+            printQueue.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'queue-item';
+                
+                const info = document.createElement('div');
+                info.className = 'd-flex align-items-center';
+                
+                if (item.src) {
+                    const img = document.createElement('img');
+                    img.src = item.src;
+                    img.style.cssText = 'width:20px;height:20px;margin-right:6px;object-fit:contain;';
+                    img.onerror = () => {
+                        // Fallback for broken images (e.g. feats in queue)
+                        img.style.display = 'none';
+                        const fallback = document.createElement('span');
+                        fallback.innerHTML = '★'; // Star char as fallback
+                        fallback.style.cssText = 'width:20px;height:20px;margin-right:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#555;';
+                        info.insertBefore(fallback, img);
+                    };
+                    info.appendChild(img);
+                } else if (item.type === 'feat') {
+                     // If no src but is feat (should have src from faction, but just in case)
+                     const fallback = document.createElement('span');
+                     fallback.innerHTML = '★'; 
+                     fallback.style.cssText = 'width:20px;height:20px;margin-right:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;color:#555;';
+                     info.appendChild(fallback);
+                }
+                
+                const text = document.createElement('span');
+                text.className = 'text-truncate small';
+                text.style.maxWidth = '120px';
+                text.textContent = item.customText || item.name;
+                info.appendChild(text);
+                
+                div.appendChild(info);
+                
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-sm btn-link text-danger p-0';
+                btn.innerHTML = '&times;';
+                btn.onclick = () => removeFromQueue(item.id);
+                div.appendChild(btn);
+                
+                container.appendChild(div);
+            });
+        }
+
+        document.getElementById('btn-clear-queue').onclick = () => {
+            printQueue = [];
+            updateQueueUI();
+        };
+
+        // --- SAVED BUILDS ---
+        function getSavedBuilds() {
+            return JSON.parse(localStorage.getItem('saved_builds') || '[]');
+        }
+        
+        function saveBuildToStorage(name, queue) {
+            const builds = getSavedBuilds();
+            
+            // Create a clean copy of queue items (remove runtime properties like id)
+            const cleanQueue = queue.map(item => {
+                const clean = { ...item };
+                delete clean.id; // Will be regenerated on load
+                return clean;
+            });
+            
+            builds.push({
+                id: Date.now(),
+                name: name,
+                queue: cleanQueue,
+                itemCount: cleanQueue.length,
+                createdAt: new Date().toISOString()
+            });
+            
+            try {
+                localStorage.setItem('saved_builds', JSON.stringify(builds));
+                return true;
+            } catch (e) {
+                alert('Storage full! Cannot save more builds.');
+                return false;
+            }
+        }
+        
+        function deleteBuild(buildId) {
+            const builds = getSavedBuilds().filter(b => b.id !== buildId);
+            localStorage.setItem('saved_builds', JSON.stringify(builds));
+            updateSavedBuildsUI();
+        }
+        
+        function loadBuild(buildId) {
+            const builds = getSavedBuilds();
+            const build = builds.find(b => b.id === buildId);
+            
+            if (build) {
+                // Regenerate IDs for loaded items
+                printQueue = build.queue.map(item => ({
+                    ...item,
+                    id: Date.now() + Math.random()
+                }));
+                updateQueueUI();
+            }
+        }
+        
+        function updateSavedBuildsUI() {
+            const container = document.getElementById('saved-builds-list');
+            const builds = getSavedBuilds();
+            
+            container.innerHTML = '';
+            
+            if (builds.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center small mb-0">No saved builds.</p>';
+                return;
+            }
+            
+            builds.forEach(build => {
+                const div = document.createElement('div');
+                div.className = 'd-flex justify-content-between align-items-center p-2 border-bottom';
+                
+                const info = document.createElement('div');
+                info.className = 'small';
+                info.innerHTML = `
+                    <strong class="d-block">${escapeHtml(build.name)}</strong>
+                    <span class="text-muted">${build.itemCount} items</span>
+                `;
+                
+                const btnGroup = document.createElement('div');
+                btnGroup.className = 'btn-group btn-group-sm';
+                
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'btn btn-outline-primary btn-sm';
+                loadBtn.textContent = 'Load';
+                loadBtn.title = 'Load this build into queue';
+                loadBtn.onclick = () => {
+                    if (printQueue.length > 0) {
+                        if (!confirm('This will replace your current queue. Continue?')) return;
+                    }
+                    loadBuild(build.id);
+                };
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn btn-outline-danger btn-sm';
+                deleteBtn.innerHTML = '×';
+                deleteBtn.title = 'Delete this build';
+                deleteBtn.onclick = () => {
+                    if (confirm(`Delete "${build.name}"?`)) {
+                        deleteBuild(build.id);
+                    }
+                };
+                
+                btnGroup.appendChild(loadBtn);
+                btnGroup.appendChild(deleteBtn);
+                
+                div.appendChild(info);
+                div.appendChild(btnGroup);
+                container.appendChild(div);
+            });
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Save Build Button
+        document.getElementById('btn-save-build').onclick = () => {
+            const nameInput = document.getElementById('build-name-input');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                alert('Please enter a build name.');
+                nameInput.focus();
+                return;
+            }
+            
+            if (printQueue.length === 0) {
+                alert('Queue is empty. Nothing to save.');
+                return;
+            }
+            
+            if (saveBuildToStorage(name, printQueue)) {
+                nameInput.value = '';
+                updateSavedBuildsUI();
+                alert(`Build "${name}" saved!`);
+            }
+        };
+        
+        // Clear All Builds Button
+        document.getElementById('btn-clear-all-builds').onclick = () => {
+            const builds = getSavedBuilds();
+            if (builds.length === 0) {
+                alert('No builds to clear.');
+                return;
+            }
+            
+            if (confirm(`Delete all ${builds.length} saved builds? This cannot be undone.`)) {
+                localStorage.removeItem('saved_builds');
+                updateSavedBuildsUI();
+            }
+        };
+        
+        // Initialize saved builds on page load
+        updateSavedBuildsUI();
+
+        // --- PRINTER HELP MODAL ---
+        document.getElementById('link-printer-help').addEventListener('click', function(e) {
+            e.preventDefault();
+            const modal = new bootstrap.Modal(document.getElementById('printerHelpModal'));
+            modal.show();
+        });
+
+        // --- DUPLEX TOGGLE ---
+        document.getElementById('duplex-enabled').addEventListener('change', function() {
+            document.getElementById('duplex-options').style.display = this.checked ? 'block' : 'none';
+        });
+
+        // --- PDF GENERATION ---
+        
+        // Helper: Draw a single token at given position
+        async function drawToken(doc, item, x, y, w, h, imageCache) {
+            // Draw Token Border / Cut Line
+            const borderShape = item.borderShape || 'none'; 
+            const borderWidth = item.borderWidth !== undefined ? item.borderWidth : 5;
+            const borderColor = hexToRgb(item.borderColor || '#000000');
+            const bgColor = hexToRgb(item.backgroundColor || '#FFFFFF');
+            
+            const refSize = Math.min(w, h);
+            const lineWidthMm = (borderWidth / 120) * refSize; 
+            
+            // Background
+            doc.setFillColor(bgColor.r, bgColor.g, bgColor.b);
+            if (borderShape === 'circle') {
+                const r = Math.min(w, h) / 2;
+                doc.circle(x + w/2, y + h/2, r, 'F');
+            } else {
+                doc.rect(x, y, w, h, 'F');
+            }
+            
+            // Draw Image
+            const imgSrc = item.type === 'spell' ? item.bgImage : item.src;
+            
+            if (imgSrc) {
+                try {
+                    // Use cached image if available
+                    let imgData = imageCache[imgSrc];
+                    if (!imgData) {
+                        imgData = await loadImage(imgSrc);
+                        imageCache[imgSrc] = imgData;
+                    }
+                    doc.addImage(imgData, 'PNG', x, y, w, h);
+                } catch (e) {
+                    console.error('Image load error for', imgSrc, e);
+                }
+            }
+            
+            // Draw Border
+            if (borderShape !== 'none') {
+                doc.setDrawColor(borderColor.r, borderColor.g, borderColor.b);
+                doc.setLineWidth(lineWidthMm);
+                
+                if (borderShape === 'circle') {
+                    const r = (Math.min(w, h) - lineWidthMm) / 2;
+                    doc.circle(x + w/2, y + h/2, r, 'S');
+                } else if (borderShape === 'square') {
+                    const offset = lineWidthMm / 2;
+                    doc.rect(x + offset, y + offset, w - lineWidthMm, h - lineWidthMm, 'S');
+                }
+            } else if (item.type !== 'defense') {
+                doc.setDrawColor(230, 230, 230);
+                doc.setLineWidth(0.1);
+                doc.rect(x, y, w, h); 
+            }
+            
+            // Overlay Text
+            const textToRender = item.customText || (item.type === 'spell' ? item.name : '');
+            if (textToRender) {
+                const centerX = x + w / 2;
+                const centerY = y + h / 2;
+
+                let lines;
+                if (item.type === 'feat' && textToRender.includes('\n')) {
+                    const parts = textToRender.split('\n');
+                    lines = [parts[0]];
+                    if (parts[1]) {
+                        const nameLines = layoutWordsToLines(parts[1], 18);
+                        lines = lines.concat(nameLines);
+                    }
+                } else {
+                    lines = layoutWordsToLines(textToRender);
+                }
+                doc.setFont("helvetica", "bold");
+
+                const maxW = w - 4;
+                const maxH = h - 4;
+
+                let fontSize;
+                const minFont = 4;
+                
+                if (item.type === 'feat') {
+                    const contentLines = lines.filter(l => l !== 'FEAT:');
+                    const totalChars = contentLines.join('').length;
+                    
+                    if (totalChars <= 10) {
+                        fontSize = Math.max(6, h * 0.6);
+                    } else {
+                        fontSize = Math.max(6, h * 1.0);
+                    }
+                } else {
+                    fontSize = Math.max(6, Math.min(w, h) * 1.2);
+                }
+                
+                while (fontSize > minFont) {
+                    doc.setFontSize(fontSize);
+                    
+                    const ptToMm = 0.3527;
+                    const lhMm = fontSize * ptToMm * 1.15; 
+                    const totalHeightMm = lhMm * lines.length;
+                    
+                    const widestMm = Math.max(...lines.map(l => doc.getTextWidth(l)));
+                    
+                    if (widestMm <= maxW && totalHeightMm <= maxH) break;
+                    fontSize -= 0.5;
+                }
+                doc.setFontSize(fontSize);
+
+                const ptToMm = 0.3527;
+                const lhMm = fontSize * ptToMm * 1.15;
+                const totalHeightMm = lhMm * lines.length;
+                
+                const startY = (centerY - (totalHeightMm / 2)) + (lhMm / 2);
+
+                const strokeColor = hexToRgb(item.strokeColor || '#000000');
+                const textColor = hexToRgb(item.textColor || '#FFFFFF');
+
+                const userStroke = item.strokeWidth !== undefined ? item.strokeWidth : 1;
+                const baseOff = Math.max(0.15, Math.min(0.35, fontSize * 0.02));
+                const off = baseOff * (userStroke * 0.5);
+                
+                if (userStroke > 0) {
+                    const offsets = [
+                        [off,off], [-off,-off], [off,-off], [-off,off], 
+                        [0,off], [0,-off], [off,0], [-off,0],
+                        [off*0.7, off*0.7], [-off*0.7, -off*0.7]
+                    ];
+
+                    doc.setTextColor(strokeColor.r, strokeColor.g, strokeColor.b);
+                    for (let i = 0; i < lines.length; i++) {
+                        const line = lines[i];
+                        const yLine = startY + (i * lhMm);
+                        
+                        for (const [dx, dy] of offsets) {
+                            doc.text(line, centerX + dx, yLine + dy, { align: 'center', baseline: 'middle' });
+                        }
+                    }
+                }
+
+                doc.setTextColor(textColor.r, textColor.g, textColor.b);
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    const yLine = startY + (i * lhMm);
+                    doc.text(line, centerX, yLine, { align: 'center', baseline: 'middle' });
+                }
+            }
+        }
+
+        async function generatePDFDoc() {
+            if (printQueue.length === 0) {
+                throw new Error("Queue is empty!");
+            }
+            
+            const paperSize = document.getElementById('paper-size').value;
+            const duplexEnabled = document.getElementById('duplex-enabled').checked;
+            const duplexBinding = document.getElementById('duplex-binding').value;
+            
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: paperSize
+            });
+            
+            const margin = 10;
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            
+            // Image cache to avoid reloading same images
+            const imageCache = {};
+            
+            // Track tokens per page for duplex
+            let currentPageTokens = []; // [{item, x, y, w, h}, ...]
+            let allPages = []; // Array of page token arrays
+            
+            // Flow Layout
+            let currentX = margin;
+            let currentY = margin;
+            let rowMaxHeight = 0;
+            
+            for (const item of printQueue) {
+                let w = item.width || item.size || 25;
+                let h = item.height || item.size || 25;
+                
+                if (item.size && !item.width) w = item.size;
+                if (item.size && !item.height) h = item.size;
+                
+                // Check Width Fit
+                if (currentX + w > pageWidth - margin) {
+                    currentX = margin;
+                    currentY += rowMaxHeight;
+                    rowMaxHeight = 0;
+                }
+                
+                // Check Height Fit
+                if (currentY + h > pageHeight - margin) {
+                    // Save current page tokens before starting new page
+                    allPages.push([...currentPageTokens]);
+                    currentPageTokens = [];
+                    
+                    doc.addPage();
+                    currentX = margin;
+                    currentY = margin;
+                    rowMaxHeight = 0;
+                }
+                
+                // Draw token on front page
+                await drawToken(doc, item, currentX, currentY, w, h, imageCache);
+                
+                // Track token position for duplex
+                currentPageTokens.push({ item, x: currentX, y: currentY, w, h });
+                
+                // Update Flow
+                currentX += w;
+                rowMaxHeight = Math.max(rowMaxHeight, h);
+            }
+            
+            // Don't forget the last page
+            allPages.push([...currentPageTokens]);
+            
+            // If duplex enabled, add mirrored back pages
+            if (duplexEnabled) {
+                const totalFrontPages = doc.internal.getNumberOfPages();
+                
+                for (let pageIdx = 0; pageIdx < allPages.length; pageIdx++) {
+                    const pageTokens = allPages[pageIdx];
+                    
+                    // Add back page
+                    doc.addPage();
+                    
+                    // Draw mirrored tokens
+                    for (const { item, x, y, w, h } of pageTokens) {
+                        let mirroredX, mirroredY;
+                        
+                        if (duplexBinding === 'long-edge') {
+                            // Long edge flip: paper flips left-to-right (like a book)
+                            // X is mirrored, Y stays the same
+                            mirroredX = pageWidth - x - w;
+                            mirroredY = y;
+                        } else {
+                            // Short edge flip: paper flips top-to-bottom (like a notepad)
+                            // X stays the same, Y is mirrored
+                            mirroredX = x;
+                            mirroredY = pageHeight - y - h;
+                        }
+                        
+                        await drawToken(doc, item, mirroredX, mirroredY, w, h, imageCache);
+                    }
+                }
+                
+                // Reorder pages: front1, back1, front2, back2, ...
+                // jsPDF doesn't have native page reordering, so we need to recreate
+                // Actually, we added backs after all fronts: F1,F2,F3,B1,B2,B3
+                // We need: F1,B1,F2,B2,F3,B3
+                
+                // Use jsPDF's movePage if available, otherwise reconstruct
+                const reorderedDoc = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: paperSize
+                });
+                
+                let isFirstPage = true;
+                for (let i = 0; i < totalFrontPages; i++) {
+                    // Front page (1-indexed in jsPDF)
+                    const frontPageNum = i + 1;
+                    const backPageNum = totalFrontPages + i + 1;
+                    
+                    // Copy front page
+                    if (!isFirstPage) reorderedDoc.addPage();
+                    isFirstPage = false;
+                    
+                    // Redraw front page tokens
+                    for (const { item, x, y, w, h } of allPages[i]) {
+                        await drawToken(reorderedDoc, item, x, y, w, h, imageCache);
+                    }
+                    
+                    // Add back page
+                    reorderedDoc.addPage();
+                    
+                    // Redraw back page tokens (mirrored)
+                    for (const { item, x, y, w, h } of allPages[i]) {
+                        let mirroredX, mirroredY;
+                        
+                        if (duplexBinding === 'long-edge') {
+                            // Long edge: X mirrored, Y same
+                            mirroredX = pageWidth - x - w;
+                            mirroredY = y;
+                        } else {
+                            // Short edge: X same, Y mirrored
+                            mirroredX = x;
+                            mirroredY = pageHeight - y - h;
+                        }
+                        
+                        await drawToken(reorderedDoc, item, mirroredX, mirroredY, w, h, imageCache);
+                    }
+                }
+                
+                return reorderedDoc;
+            }
+            
+            return doc;
+        }
+
+        document.getElementById('btn-generate-pdf').onclick = async () => {
+            const btn = document.getElementById('btn-generate-pdf');
+            const originalText = btn.textContent;
+            btn.textContent = "Generating...";
+            btn.disabled = true;
+            
+            try {
+                const doc = await generatePDFDoc();
+                doc.save('warmachine-tokens.pdf');
+            } catch (e) {
+                console.error(e);
+                alert("Error: " + e.message);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('btn-preview-pdf').onclick = async () => {
+            const btn = document.getElementById('btn-preview-pdf');
+            const originalText = btn.textContent;
+            btn.textContent = "Loading...";
+            btn.disabled = true;
+            
+            try {
+                const doc = await generatePDFDoc();
+                const blob = doc.output('bloburl');
+                document.getElementById('pdf-preview-frame').src = blob;
+                
+                const modal = new bootstrap.Modal(document.getElementById('pdfPreviewModal'));
+                modal.show();
+            } catch (e) {
+                console.error(e);
+                alert("Error: " + e.message);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        document.getElementById('btn-modal-download').onclick = async () => {
+            try {
+                const doc = await generatePDFDoc();
+                doc.save('warmachine-tokens.pdf');
+            } catch (e) {
+                alert("Error: " + e.message);
+            }
+        };
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : { r: 0, g: 0, b: 0 };
+        }
+
+        function loadImage(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "Anonymous";
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+    </script>
+</body>
+</html>

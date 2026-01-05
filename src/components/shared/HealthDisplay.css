@@ -1,0 +1,224 @@
+/* =============================================================================
+   Health Display Styles
+   ============================================================================= */
+
+:root {
+  --spiral-mind: #3b82f6;
+  --spiral-body: #ef4444;
+  --spiral-spirit: #22c55e;
+}
+
+.health-display {
+  padding: 0.75rem;
+  background: var(--bg-card);
+  border-radius: 8px;
+}
+
+.health-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.health-icon {
+  font-size: 1rem;
+}
+
+.health-total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.health-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.health-type-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* =============================================================================
+   Box Health (simple hit points)
+   ============================================================================= */
+.health-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.health-box-cell {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.health-box-cell.damaged {
+  background: var(--accent-danger);
+  border-color: var(--accent-danger);
+}
+
+/* =============================================================================
+   Spiral Health (warbeast)
+   ============================================================================= */
+.spiral-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.spiral-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  border-left: 3px solid var(--section-color);
+}
+
+.spiral-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--section-color);
+  min-width: 45px;
+}
+
+.spiral-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  flex: 1;
+}
+
+.spiral-box {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--section-color);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.spiral-count {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--section-color);
+  min-width: 24px;
+  text-align: right;
+}
+
+/* =============================================================================
+   Web Health (Infernals)
+   ============================================================================= */
+.web-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.web-section {
+  display: flex;
+  justify-content: center;
+}
+
+.web-section[data-tier="1"] .web-box {
+  border-color: #ef4444;
+}
+
+.web-section[data-tier="2"] .web-box {
+  border-color: #f59e0b;
+}
+
+.web-section[data-tier="3"] .web-box {
+  border-color: #22c55e;
+}
+
+.web-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.web-box {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--text-muted);
+  border-radius: 4px;
+  background: transparent;
+}
+
+/* =============================================================================
+   Grid Health (warjack damage grid)
+   ============================================================================= */
+.grid-columns {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.grid-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.grid-column-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.grid-column-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.grid-box {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--text-muted);
+  border-radius: 3px;
+  background: transparent;
+}
+
+/* Cortex column styling */
+.grid-column:first-child .grid-box {
+  border-color: #3b82f6;
+}
+
+/* Movement column styling */
+.grid-column:nth-child(4) .grid-box {
+  border-color: #22c55e;
+}
+
+/* =============================================================================
+   Generic Health (fallback)
+   ============================================================================= */
+.health-generic {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.health-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+

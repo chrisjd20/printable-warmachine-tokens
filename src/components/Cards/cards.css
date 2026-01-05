@@ -1,0 +1,763 @@
+/* =============================================================================
+   Cards View Styles
+   ============================================================================= */
+
+.cards-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-primary);
+}
+
+/* Header */
+.cards-header {
+  padding: 1rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cards-header.with-back {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(135deg, var(--faction-color, var(--bg-card)) 0%, var(--bg-card) 60%);
+}
+
+.cards-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.with-back .cards-title {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.back-btn {
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition: background 0.15s ease;
+}
+
+.back-btn:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.header-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+/* Section Labels */
+.section-label {
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-secondary);
+}
+
+/* Edition Badges */
+.edition-badge {
+  display: inline-block;
+  padding: 0.2em 0.6em;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.edition-badge.prime {
+  background: linear-gradient(135deg, #2dd4bf 0%, #0ea5e9 100%);
+  color: #000;
+}
+
+.edition-badge.legacy {
+  background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%);
+  color: #fff;
+}
+
+.edition-badge.small {
+  font-size: 0.55rem;
+  padding: 0.15em 0.5em;
+}
+
+/* =============================================================================
+   Faction Selection Grid
+   ============================================================================= */
+.faction-selection {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.faction-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.faction-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--faction-color, var(--primary));
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.faction-card:hover::before,
+.faction-card:focus::before {
+  opacity: 1;
+}
+
+.faction-card:hover,
+.faction-card:focus {
+  background: var(--bg-elevated);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.faction-card-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+/* =============================================================================
+   Army Selection
+   ============================================================================= */
+.army-selection {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.army-section {
+  margin-bottom: 1rem;
+}
+
+.army-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.army-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  text-align: left;
+}
+
+.army-card:hover {
+  background: var(--bg-elevated);
+}
+
+.army-card.prime {
+  border-left: 3px solid #0ea5e9;
+}
+
+.army-card.legacy {
+  border-left: 3px solid #8b5cf6;
+}
+
+.army-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.army-card-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.army-card-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.army-card-chevron {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+/* =============================================================================
+   Army Cards List
+   ============================================================================= */
+.army-cards-search {
+  padding: 0.75rem 1rem;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cards-count {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--bg-secondary);
+}
+
+.army-cards-list {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.card-type-group {
+  margin-bottom: 0.5rem;
+}
+
+.card-type-header {
+  padding: 0.5rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* =============================================================================
+   Card List Items
+   ============================================================================= */
+.card-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-card);
+  border: none;
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  width: 100%;
+  text-align: left;
+}
+
+.card-list-item:hover {
+  background: var(--bg-elevated);
+}
+
+.card-list-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.card-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.card-list-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-list-cost {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.card-list-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.card-list-type {
+  white-space: nowrap;
+}
+
+.card-list-sep {
+  opacity: 0.5;
+}
+
+.card-list-faction {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-list-stats {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.card-list-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+/* Field Allowance Badge */
+.fa-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.fa-badge.character {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+/* Stat Badge */
+.stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.65rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px;
+}
+
+.stat-badge .stat-label {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stat-badge .stat-value {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* =============================================================================
+   Search Results
+   ============================================================================= */
+.search-results {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =============================================================================
+   Empty State
+   ============================================================================= */
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.empty-state p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* =============================================================================
+   Card Detail View
+   ============================================================================= */
+.card-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-primary);
+}
+
+.card-detail-header {
+  position: relative;
+  min-height: 200px;
+  background: linear-gradient(135deg, var(--faction-color, #333) 0%, var(--bg-card) 100%);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-detail-back {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10;
+}
+
+.card-detail-portrait {
+  margin: 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.card-detail-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-detail-title {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+.card-detail-name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.card-detail-subtitle {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin-top: 0.25rem;
+}
+
+.card-detail-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem;
+}
+
+.card-detail-section {
+  margin-bottom: 1.5rem;
+}
+
+.card-detail-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 0 0 0.75rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Stats Grid */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 0.5rem;
+}
+
+.stat-cell {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+}
+
+.stat-cell-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stat-cell-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+/* Abilities, Weapons, etc */
+.ability-item,
+.weapon-item,
+.spell-item {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.ability-name,
+.weapon-name,
+.spell-name {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.ability-text,
+.spell-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+  line-height: 1.5;
+}
+
+.weapon-stats {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Keywords */
+.keywords-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.keyword-tag {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* Card Text */
+.card-text {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* =============================================================================
+   Card Options Styles
+   ============================================================================= */
+.card-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.card-option-slot {
+  background: var(--bg-card);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.card-option-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  background: var(--bg-elevated);
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.card-option-header:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.card-option-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.card-option-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.card-option-chevron {
+  color: var(--text-muted);
+  transition: transform 0.2s;
+}
+
+.card-option-chevron.expanded {
+  transform: rotate(180deg);
+}
+
+.card-option-choices {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.card-option-choice {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.card-option-choice:last-child {
+  border-bottom: none;
+}
+
+.card-option-choice-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 1rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.card-option-choice-header:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.card-option-portrait {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--bg-secondary);
+}
+
+.card-option-choice-name {
+  flex: 1;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.card-option-choice-cost {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.card-option-choice-details {
+  padding: 0.75rem 1rem;
+  padding-left: 3.5rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.option-details-content {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.option-details-summary {
+  margin: 0;
+}
+
+/* Field Allowance */
+.field-allowance {
+  padding: 0.5rem 0;
+}
+
+.fa-value {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--bg-card);
+  border-radius: 6px;
+  color: var(--text-primary);
+}
+
+.fa-value.character {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: white;
+}
+
+/* =============================================================================
+   Responsive
+   ============================================================================= */
+@media (min-width: 768px) {
+  .faction-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+    padding: 1.5rem;
+  }
+  
+  .faction-card {
+    padding: 1.25rem;
+  }
+  
+  .faction-card-name {
+    font-size: 0.95rem;
+  }
+  
+  .card-detail-portrait {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .card-detail-name {
+    font-size: 1.75rem;
+  }
+}
