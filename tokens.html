@@ -1342,7 +1342,10 @@
             
             // Reset Button
             document.getElementById('btn-reset-preview').onclick = () => {
-                showPreview(currentSourceItem); // Reloads defaults from source
+                // Force reset to defaults by clearing currentPreview first
+                const sourceItem = currentSourceItem;
+                currentPreview = null; // Clear to force defaults
+                showPreview(sourceItem); // Now it will use defaults
             };
 
             // Add Button
